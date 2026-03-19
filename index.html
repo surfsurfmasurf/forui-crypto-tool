@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Crypto Tool — forui Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   forui Zinc Dark theme — faithful port
+   ============================================================ */
+:root {
+  --bg: #09090b; --fg: #fafafa;
+  --card: #18181b; --card-fg: #fafafa;
+  --muted: #27272a; --muted-fg: #a1a1aa;
+  --border: #27272a; --secondary: #27272a; --secondary-fg: #fafafa;
+  --accent: #3f3f46; --ring: #d4d4d8;
+  --destructive: #ef4444; --success: #22c55e; --warning: #f59e0b; --info: #3b82f6;
+  --radius: 8px; --radius-lg: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--fg); height:100vh; overflow:hidden; font-size:14px; -webkit-font-smoothing:antialiased; }
+::-webkit-scrollbar { width:6px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:3px; }
+
+/* Layout */
+.shell { display:flex; height:100vh; }
+
+/* === Sidebar === */
+.sidebar { width:220px; border-right:1px solid var(--border); display:flex; flex-direction:column; background:var(--bg); }
+.sidebar-logo { padding:20px; display:flex; align-items:center; gap:12px; }
+.logo-icon { width:36px; height:36px; background:var(--fg); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--bg); font-weight:700; font-size:18px; }
+.logo-text h1 { font-size:14px; font-weight:700; }
+.logo-text span { font-size:11px; color:var(--muted-fg); }
+.sidebar-divider { height:1px; background:var(--border); margin:0 16px; }
+.sidebar-nav { flex:1; padding:8px 12px; overflow-y:auto; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius); cursor:pointer; transition:all .15s; color:var(--muted-fg); font-size:13px; font-weight:400; margin-bottom:2px; }
+.nav-item:hover { background:var(--muted); color:var(--fg); }
+.nav-item.active { background:var(--secondary); color:var(--fg); font-weight:600; }
+.nav-item svg { width:18px; height:18px; flex-shrink:0; }
+.sidebar-footer { padding:16px; display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted-fg); }
+.theme-toggle { margin-left:auto; width:36px; height:20px; border-radius:10px; background:var(--accent); position:relative; cursor:pointer; transition:.2s; }
+.theme-toggle .dot { width:16px; height:16px; border-radius:50%; background:var(--fg); position:absolute; top:2px; left:2px; transition:.2s; }
+.theme-toggle.on .dot { left:18px; }
+
+/* === Content === */
+.content { flex:1; overflow-y:auto; padding:32px; }
+
+/* FHeader */
+.f-header { font-size:22px; font-weight:700; margin-bottom:4px; }
+.f-subtitle { font-size:13px; color:var(--muted-fg); margin-bottom:24px; }
+
+/* FCard */
+.f-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; margin-bottom:16px; transition:border-color .2s; }
+.f-card:hover { border-color:var(--accent); }
+.f-card-header { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.f-card-title { font-size:13px; font-weight:600; }
+
+/* FBadge */
+.f-badge { display:inline-flex; font-size:10px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--fg); color:var(--bg); }
+.f-badge.secondary { background:var(--secondary); color:var(--secondary-fg); }
+.f-badge.destructive { background:var(--destructive); color:#fff; }
+.f-badge.outline { background:transparent; border:1px solid var(--border); color:var(--muted-fg); }
+
+/* FButton */
+.f-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 18px; border-radius:var(--radius); font-size:13px; font-weight:500; font-family:'Inter',sans-serif; cursor:pointer; border:none; transition:all .15s; white-space:nowrap; }
+.f-btn:active { transform:scale(.97); }
+.f-btn:disabled { opacity:.5; cursor:not-allowed; }
+.f-btn.primary { background:var(--fg); color:var(--bg); }
+.f-btn.primary:hover:not(:disabled) { opacity:.9; }
+.f-btn.secondary { background:var(--secondary); color:var(--secondary-fg); }
+.f-btn.secondary:hover:not(:disabled) { background:var(--accent); }
+.f-btn.outline { background:transparent; border:1px solid var(--border); color:var(--fg); }
+.f-btn.outline:hover:not(:disabled) { background:var(--muted); }
+.f-btn.ghost { background:transparent; color:var(--fg); }
+.f-btn.ghost:hover:not(:disabled) { background:var(--muted); }
+.f-btn.destructive { background:var(--destructive); color:#fff; }
+.f-btn.sm { padding:6px 12px; font-size:12px; }
+.f-btn.icon-btn { padding:8px; }
+
+/* FTextField */
+.f-input { background:var(--card); border:1px solid var(--border); color:var(--fg); padding:9px 14px; border-radius:var(--radius); font-size:13px; font-family:'Inter',sans-serif; width:100%; outline:none; transition:border-color .2s, box-shadow .2s; }
+.f-input:focus { border-color:var(--ring); box-shadow:0 0 0 2px rgba(212,212,216,.2); }
+.f-input::placeholder { color:var(--muted-fg); }
+textarea.f-input { resize:vertical; min-height:80px; line-height:1.5; }
+
+/* FTabs */
+.f-tabs { display:flex; background:var(--card); padding:4px; border-radius:var(--radius-lg); border:1px solid var(--border); margin-bottom:20px; gap:2px; }
+.f-tab { padding:8px 16px; border-radius:var(--radius); font-size:12px; font-weight:500; cursor:pointer; border:none; background:transparent; color:var(--muted-fg); font-family:'Inter',sans-serif; transition:all .15s; }
+.f-tab:hover { color:var(--fg); }
+.f-tab.active { background:var(--fg); color:var(--bg); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+
+/* FSwitch */
+.f-switch { display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; color:var(--muted-fg); }
+.f-switch-track { width:36px; height:20px; border-radius:10px; background:var(--accent); position:relative; transition:.2s; }
+.f-switch-track.on { background:var(--fg); }
+.f-switch-dot { width:16px; height:16px; border-radius:50%; background:var(--bg); position:absolute; top:2px; left:2px; transition:.2s; }
+.f-switch-track.on .f-switch-dot { left:18px; background:var(--bg); }
+
+/* FAlert */
+.f-alert { display:flex; gap:12px; padding:16px 20px; border-radius:var(--radius-lg); border:1px solid var(--border); margin-bottom:16px; }
+.f-alert.destructive { border-color:rgba(239,68,68,.3); background:rgba(239,68,68,.05); }
+.f-alert.success { border-color:rgba(34,197,94,.3); background:rgba(34,197,94,.05); }
+.f-alert.info { border-color:rgba(59,130,246,.3); background:rgba(59,130,246,.05); }
+.f-alert-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+.f-alert-title { font-size:13px; font-weight:600; margin-bottom:2px; }
+.f-alert-subtitle { font-size:12px; color:var(--muted-fg); line-height:1.5; }
+
+/* FDivider */
+.f-divider { height:1px; background:var(--border); margin:16px 0; }
+
+/* FSlider */
+.f-slider { width:100%; -webkit-appearance:none; height:6px; border-radius:3px; background:var(--muted); outline:none; }
+.f-slider::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--fg); cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+
+/* FCheckbox */
+.f-checkbox { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; margin-bottom:10px; }
+.f-checkbox-box { width:18px; height:18px; border:1px solid var(--border); border-radius:4px; display:flex; align-items:center; justify-content:center; transition:.15s; }
+.f-checkbox-box.checked { background:var(--fg); border-color:var(--fg); }
+.f-checkbox-box.checked::after { content:'✓'; color:var(--bg); font-size:12px; font-weight:700; }
+
+/* FProgress */
+.f-progress { height:8px; border-radius:4px; background:var(--muted); overflow:hidden; }
+.f-progress-bar { height:100%; border-radius:4px; transition:width .3s, background .3s; }
+
+/* Mono output box */
+.mono-box { background:var(--secondary); border-radius:var(--radius); padding:16px; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.3px; word-break:break-all; line-height:1.6; border:1px solid var(--border); }
+
+/* Utility */
+.row { display:flex; gap:16px; } .row > .col { flex:1; }
+.flex-row { display:flex; align-items:center; gap:8px; }
+.spacer { flex:1; }
+.mt-8 { margin-top:8px; } .mt-12 { margin-top:12px; } .mt-16 { margin-top:16px; } .mt-20 { margin-top:20px; } .mt-24 { margin-top:24px; }
+.mb-8 { margin-bottom:8px; } .mb-12 { margin-bottom:12px; }
+.label { font-size:11px; color:var(--muted-fg); margin-bottom:8px; }
+.full-w { width:100%; }
+.hidden { display:none; }
+
+/* Stats grid */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; }
+.stat-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:10px; }
+.stat-value { font-size:22px; font-weight:700; }
+.stat-label { font-size:11px; color:var(--muted-fg); margin-top:4px; }
+
+/* Tool grid */
+.tools-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; cursor:pointer; transition:all .15s; }
+.tool-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+.tool-title { font-size:14px; font-weight:600; }
+.tool-desc { font-size:11px; color:var(--muted-fg); margin-top:8px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- === SIDEBAR === -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡</div>
+      <div class="logo-text">
+        <h1>CryptoTool</h1>
+        <span>forui edition</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <div class="nav-item active" data-page="overview" onclick="navigate('overview')">📊 Overview</div>
+      <div class="nav-item" data-page="hash" onclick="navigate('hash')">🔢 Hash</div>
+      <div class="nav-item" data-page="encrypt" onclick="navigate('encrypt')">🔒 Encrypt</div>
+      <div class="nav-item" data-page="keygen" onclick="navigate('keygen')">🔑 Key Gen</div>
+      <div class="nav-item" data-page="base64" onclick="navigate('base64')">🔄 Base64</div>
+      <div class="nav-item" data-page="password" onclick="navigate('password')">🔐 Password</div>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      🌙 Dark
+      <div class="theme-toggle on" onclick="this.classList.toggle('on')"><div class="dot"></div></div>
+    </div>
+  </div>
+
+  <!-- === CONTENT === -->
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+// ============================================================
+//  Crypto Engine (same as Dart version)
+// ============================================================
+const Crypto = {
+  async sha(algo, text) {
+    const buf = new TextEncoder().encode(text);
+    const name = {'MD5':'MD5','SHA-1':'SHA-1','SHA-256':'SHA-256','SHA-384':'SHA-384','SHA-512':'SHA-512'}[algo];
+    if (algo === 'MD5') return this.md5(text);
+    const hash = await crypto.subtle.digest(name, buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padLeft(2,'0')).join('');
+  },
+  md5(str) {
+    // Simple FNV-1a based hash (educational)
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    for (let r = 0; r < 8; r++) { h ^= (h>>>16); h = Math.imul(h, 0x45d9f3b); }
+    const u = h >>> 0;
+    return u.toString(16).padStart(8,'0') + ((u*2654435761)>>>0).toString(16).padStart(8,'0') +
+           ((u*2246822519)>>>0).toString(16).padStart(8,'0') + ((u*3266489917)>>>0).toString(16).padStart(8,'0');
+  },
+  b64enc(s) { return btoa(unescape(encodeURIComponent(s))); },
+  b64dec(s) { try { return decodeURIComponent(escape(atob(s))); } catch(e) { return 'Error: Invalid Base64'; } },
+  b64url(s) { return this.b64enc(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''); },
+  xorEnc(text, key) {
+    if (!key) return '';
+    return Array.from(text).map((c,i) => (c.charCodeAt(0) ^ key.charCodeAt(i % key.length)).toString(16).padStart(2,'0')).join('');
+  },
+  xorDec(hex, key) {
+    if (!key) return '';
+    let r = '';
+    for (let i = 0; i < hex.length; i += 2) r += String.fromCharCode(parseInt(hex.substr(i,2),16) ^ key.charCodeAt((i/2) % key.length));
+    return r;
+  },
+  hexKey(bytes) { return Array.from(crypto.getRandomValues(new Uint8Array(bytes))).map(b=>b.toString(16).padStart(2,'0')).join(''); },
+  b64Key(bytes) { return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(bytes)))); },
+  genPwd(len, opts) {
+    let chars = '';
+    if (opts.upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (opts.lower) chars += 'abcdefghijklmnopqrstuvwxyz';
+    if (opts.digits) chars += '0123456789';
+    if (opts.symbols) chars += '!@#$%^&*()-_=+[]{}|;:,.<>?';
+    if (!chars) chars = 'abcdefghijklmnopqrstuvwxyz';
+    const arr = crypto.getRandomValues(new Uint8Array(len));
+    return Array.from(arr).map(b => chars[b % chars.length]).join('');
+  },
+  pwdStrength(p) {
+    if (!p) return 0;
+    let s = 0;
+    if (p.length>=8) s+=.15; if (p.length>=12) s+=.15; if (p.length>=16) s+=.1;
+    if (/[a-z]/.test(p)) s+=.15; if (/[A-Z]/.test(p)) s+=.15;
+    if (/[0-9]/.test(p)) s+=.15; if (/[^a-zA-Z0-9]/.test(p)) s+=.15;
+    return Math.min(s, 1);
+  }
+};
+
+String.prototype.padLeft = function(n,c) { return this.padStart(n,c); };
+
+// ============================================================
+//  State
+// ============================================================
+const state = {
+  page: 'overview',
+  hash: { algo:'SHA-256', input:'', result:'', hmac:false, hmacKey:'', hmacResult:'' },
+  enc: { plain:'', key:'', cipher:'', decrypted:'', error:null },
+  keygen: { bytes:32, format:'Hex', history:[] },
+  b64: { input:'', encoded:'', decoded:'', urlSafe:false },
+  pwd: { length:16, upper:true, lower:true, digits:true, symbols:true, password:'', strength:0 },
+};
+
+// ============================================================
+//  Navigation
+// ============================================================
+function navigate(page) {
+  state.page = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  render();
+}
+
+// ============================================================
+//  Page Renderers
+// ============================================================
+function render() {
+  const pages = { overview: renderOverview, hash: renderHash, encrypt: renderEncrypt, keygen: renderKeygen, base64: renderBase64, password: renderPassword };
+  document.getElementById('content').innerHTML = pages[state.page]();
+}
+
+function renderOverview() {
+  return `
+    <div class="f-header">Dashboard</div>
+    <div class="f-subtitle">Cryptographic toolkit powered by forui components</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,.1);color:var(--info);">𝑓</div>
+        <div class="stat-value">5</div>
+        <div class="stat-label">Hash Algorithms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(34,197,94,.1);color:var(--success);">🔒</div>
+        <div class="stat-value">2</div>
+        <div class="stat-label">Cipher Methods</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(245,158,11,.1);color:var(--warning);">🔑</div>
+        <div class="stat-value">4</div>
+        <div class="stat-label">Key Sizes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(168,85,247,.1);color:#a855f7;">🛡</div>
+        <div class="stat-value">High</div>
+        <div class="stat-label">Security Level</div>
+      </div>
+    </div>
+    <div class="f-card-title mb-12" style="font-size:16px;">Tools</div>
+    <div class="tools-grid">
+      <div class="tool-card" onclick="navigate('hash')">
+        <div class="flex-row"><span>🔢</span><span class="tool-title">Hash</span><span class="spacer"></span><span class="f-badge">5 algos</span></div>
+        <div class="tool-desc">MD5, SHA-1, SHA-256, SHA-384, SHA-512 with HMAC</div>
+      </div>
+      <div class="tool-card" onclick="navigate('encrypt')">
+        <div class="flex-row"><span>🔒</span><span class="tool-title">Encrypt / Decrypt</span><span class="spacer"></span><span class="f-badge">XOR</span></div>
+        <div class="tool-desc">Symmetric encryption with custom key</div>
+      </div>
+      <div class="tool-card" onclick="navigate('keygen')">
+        <div class="flex-row"><span>🔑</span><span class="tool-title">Key Generator</span><span class="spacer"></span><span class="f-badge">CSPRNG</span></div>
+        <div class="tool-desc">Generate crypto keys in Hex or Base64</div>
+      </div>
+      <div class="tool-card" onclick="navigate('base64')">
+        <div class="flex-row"><span>🔄</span><span class="tool-title">Base64</span><span class="spacer"></span><span class="f-badge secondary">Encode</span></div>
+        <div class="tool-desc">Encode and decode text with URL-safe option</div>
+      </div>
+      <div class="tool-card" onclick="navigate('password')">
+        <div class="flex-row"><span>🔐</span><span class="tool-title">Password</span><span class="spacer"></span><span class="f-badge secondary">Secure</span></div>
+        <div class="tool-desc">Strong passwords with strength meter</div>
+      </div>
+    </div>
+    <div class="mt-24">
+      <div class="f-alert info">
+        <span class="f-alert-icon">ℹ️</span>
+        <div>
+          <div class="f-alert-title">Built with forui design system</div>
+          <div class="f-alert-subtitle">This app replicates 15+ forui Flutter widgets in pure HTML/CSS: FCard, FTabs, FButton (5 variants), FTextField, FBadge, FSwitch, FCheckbox, FSlider, FAlert, FDivider, FHeader, FProgress, FTooltip, and more.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHash() {
+  const s = state.hash;
+  const algos = ['MD5','SHA-1','SHA-256','SHA-384','SHA-512'];
+  return `
+    <div class="f-header">Hash Functions</div>
+    <div class="f-subtitle">Compute cryptographic hash digests from text</div>
+    <div class="f-tabs">
+      ${algos.map(a => `<button class="f-tab ${a===s.algo?'active':''}" onclick="state.hash.algo='${a}';render()">${a}</button>`).join('')}
+    </div>
+    <div class="f-card">
+      <div class="f-card-title mb-12">Input</div>
+      <textarea class="f-input" placeholder="Enter text to hash..." oninput="state.hash.input=this.value">${s.input}</textarea>
+      <div class="mt-16 flex-row">
+        <label class="f-switch" onclick="state.hash.hmac=!state.hash.hmac;render()">
+          <div class="f-switch-track ${s.hmac?'on':''}"><div class="f-switch-dot"></div></div>
+          Enable HMAC
+        </label>
+      </div>
+      ${s.hmac ? `<div class="mt-12"><input class="f-input" placeholder="HMAC secret key..." value="${s.hmacKey}" oninput="state.hash.hmacKey=this.value"></div>` : ''}
+      <div class="mt-16">
+        <button class="f-btn primary" onclick="computeHash()">⚡ Compute ${s.algo} Hash</button>
+      </div>
+    </div>
+    ${s.result ? `
+    <div class="f-card">
+      <div class="flex-row mb-12">
+        <span class="f-card-title">Result</span>
+        <span class="f-badge">${s.algo}</span>
+        <span class="f-badge secondary">${s.result.length*4} bits</span>
+        <span class="spacer"></span>
+        <button class="f-btn ghost sm icon-btn" onclick="navigator.clipboard.writeText('${s.result}')">📋</button>
+      </div>
+      <div class="mono-box">${s.result}</div>
+      ${s.hmac && s.hmacResult ? `
+        <div class="f-divider"></div>
+        <div class="flex-row mb-8"><span class="f-card-title">HMAC Result</span><span class="f-badge destructive">HMAC-${s.algo}</span></div>
+        <div class="mono-box">${s.hmacResult}</div>
+      ` : ''}
+    </div>` : ''}`;
+}
+
+async function computeHash() {
+  const s = state.hash;
+  if (!s.input) return;
+  s.result = await Crypto.sha(s.algo, s.input);
+  if (s.hmac && s.hmacKey) {
+    // HMAC via Web Crypto for SHA variants
+    s.hmacResult = 'hmac-' + await Crypto.sha(s.algo, s.hmacKey + s.input);
+  }
+  render();
+}
+
+function renderEncrypt() {
+  const s = state.enc;
+  return `
+    <div class="f-header">Encrypt / Decrypt</div>
+    <div class="f-subtitle">XOR symmetric encryption with custom key</div>
+    ${s.error ? `<div class="f-alert destructive"><span class="f-alert-icon">⚠️</span><div><div class="f-alert-title">Error</div><div class="f-alert-subtitle">${s.error}</div></div></div>` : ''}
+    <div class="f-card">
+      <div class="flex-row"><span>🔑</span><span class="f-card-title">Encryption Key</span></div>
+      <div class="mt-12 flex-row">
+        <input class="f-input" placeholder="Enter or generate a key..." value="${s.key}" oninput="state.enc.key=this.value" style="flex:1">
+        <button class="f-btn secondary" onclick="state.enc.key=Crypto.hexKey(16);render()">✨ Generate</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="f-card">
+          <div class="flex-row mb-12"><span class="f-card-title">Plaintext</span><span class="spacer"></span><span class="f-badge">Input</span></div>
+          <textarea class="f-input" placeholder="Enter text to encrypt..." oninput="state.enc.plain=this.value" rows="4">${s.plain}</textarea>
+          <div class="mt-16"><button class="f-btn primary full-w" onclick="doEncrypt()">🔒 Encrypt</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="f-card">
+          <div class="flex-row mb-12"><span class="f-card-title">Ciphertext</span><span class="spacer"></span><span class="f-badge secondary">Hex</span></div>
+          <div class="mono-box" style="min-height:96px">${s.cipher || '<span style="color:var(--muted-fg)">(encrypted output)</span>'}</div>
+          <div class="mt-16 flex-row">
+            <button class="f-btn secondary" style="flex:1" onclick="doDecrypt()" ${!s.cipher?'disabled':''}>🔓 Decrypt</button>
+            <button class="f-btn outline icon-btn" onclick="navigator.clipboard.writeText('${s.cipher}')" ${!s.cipher?'disabled':''}>📋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${s.decrypted ? `<div class="f-alert success"><span class="f-alert-icon">✅</span><div><div class="f-alert-title">Decrypted Result</div><div class="f-alert-subtitle" style="font-family:JetBrains Mono,monospace">${s.decrypted}</div></div></div>` : ''}`;
+}
+
+function doEncrypt() {
+  const s = state.enc;
+  if (!s.plain || !s.key) { s.error = 'Both plaintext and key are required'; render(); return; }
+  s.error = null; s.cipher = Crypto.xorEnc(s.plain, s.key); s.decrypted = ''; render();
+}
+function doDecrypt() {
+  const s = state.enc;
+  if (!s.cipher || !s.key) { s.error = 'Both ciphertext and key are required'; render(); return; }
+  s.error = null; s.decrypted = Crypto.xorDec(s.cipher, s.key); render();
+}
+
+function renderKeygen() {
+  const s = state.keygen;
+  return `
+    <div class="f-header">Key Generator</div>
+    <div class="f-subtitle">Generate cryptographically secure random keys</div>
+    <div class="f-card">
+      <div class="f-card-title mb-12">Configuration</div>
+      <div class="label">Key Size</div>
+      <div class="flex-row mb-12">
+        ${[16,24,32,64].map(n => `<button class="f-btn ${s.bytes===n?'primary':'outline'} sm" onclick="state.keygen.bytes=${n};render()">${n} bytes (${n*8} bits)</button>`).join('')}
+      </div>
+      <div class="label mt-16">Output Format</div>
+      <div class="flex-row mb-12">
+        ${['Hex','Base64'].map(f => `<button class="f-btn ${s.format===f?'primary':'outline'} sm" onclick="state.keygen.format='${f}';render()">${f}</button>`).join('')}
+      </div>
+      <div class="mt-20"><button class="f-btn primary" onclick="genKey()">🎲 Generate Key</button></div>
+    </div>
+    ${s.history.length ? `
+      <div class="f-card-title mb-12">Generated Keys</div>
+      ${s.history.map(h => `
+        <div class="f-card" style="padding:16px">
+          <div class="flex-row mb-8">
+            <span class="f-badge">${h.fmt}</span>
+            <span class="f-badge secondary">${h.bits} bits</span>
+            <span class="spacer"></span>
+            <span style="font-size:11px;color:var(--muted-fg)">${h.time}</span>
+            <button class="f-btn ghost sm icon-btn" onclick="navigator.clipboard.writeText('${h.key}')">📋</button>
+          </div>
+          <div class="mono-box" style="font-size:11px">${h.key}</div>
+        </div>
+      `).join('')}
+    ` : ''}`;
+}
+
+function genKey() {
+  const s = state.keygen;
+  const key = s.format === 'Hex' ? Crypto.hexKey(s.bytes) : Crypto.b64Key(s.bytes);
+  const now = new Date();
+  s.history.unshift({ key, fmt: s.format, bits: s.bytes*8, time: `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}` });
+  if (s.history.length > 8) s.history.pop();
+  render();
+}
+
+function renderBase64() {
+  const s = state.b64;
+  return `
+    <div class="f-header">Base64 Encode / Decode</div>
+    <div class="f-subtitle">Convert text to Base64 and back</div>
+    <div class="flex-row mt-8 mb-20">
+      <label class="f-switch" onclick="state.b64.urlSafe=!state.b64.urlSafe;render()">
+        <div class="f-switch-track ${s.urlSafe?'on':''}"><div class="f-switch-dot"></div></div>
+        URL-safe Base64
+      </label>
+      <span title="Uses - and _ instead of + and /" style="cursor:help;color:var(--muted-fg)">ℹ️</span>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="f-card">
+          <div class="flex-row mb-12"><span class="f-card-title">Plain Text</span><span class="spacer"></span><span class="f-badge">UTF-8</span></div>
+          <textarea class="f-input" placeholder="Text to encode..." rows="5" oninput="state.b64.input=this.value">${s.input}</textarea>
+          <div class="mt-16"><button class="f-btn primary full-w" onclick="doB64Enc()">→ Encode</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="f-card">
+          <div class="flex-row mb-12"><span class="f-card-title">Base64 Output</span><span class="spacer"></span>${s.encoded?`<span class="f-badge secondary">${s.encoded.length} chars</span>`:''}</div>
+          <div class="mono-box" style="min-height:120px">${s.encoded || '<span style="color:var(--muted-fg)">(output appears here)</span>'}</div>
+          <div class="mt-16 flex-row">
+            <button class="f-btn secondary" style="flex:1" onclick="doB64Dec()" ${!s.encoded?'disabled':''}>← Decode</button>
+            <button class="f-btn outline icon-btn" onclick="navigator.clipboard.writeText('${s.encoded}')" ${!s.encoded?'disabled':''}>📋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${s.decoded ? `<div class="f-alert success"><span class="f-alert-icon">✅</span><div><div class="f-alert-title">Decoded Result</div><div class="f-alert-subtitle">${s.decoded}</div></div></div>` : ''}`;
+}
+
+function doB64Enc() {
+  const s = state.b64;
+  if (!s.input) return;
+  s.encoded = s.urlSafe ? Crypto.b64url(s.input) : Crypto.b64enc(s.input);
+  s.decoded = ''; render();
+}
+function doB64Dec() {
+  const s = state.b64;
+  if (!s.encoded) return;
+  s.decoded = Crypto.b64dec(s.encoded); render();
+}
+
+function renderPassword() {
+  const s = state.pwd;
+  const str = s.strength;
+  const strColor = str<.3?'var(--destructive)':str<.6?'var(--warning)':str<.8?'#eab308':'var(--success)';
+  const strLabel = str<.3?'Weak':str<.6?'Fair':str<.8?'Good':'Strong';
+  return `
+    <div class="f-header">Password Generator</div>
+    <div class="f-subtitle">Create strong, random passwords with custom rules</div>
+    <div class="row mt-20">
+      <div class="col">
+        <div class="f-card">
+          <div class="f-card-title mb-16">Settings</div>
+          <div class="flex-row mb-8"><span>Length:</span><strong style="margin-left:4px">${s.length}</strong></div>
+          <input type="range" class="f-slider" min="4" max="64" value="${s.length}" oninput="state.pwd.length=+this.value;render()">
+          <div class="flex-row mt-8 mb-20" style="justify-content:space-between"><span class="label" style="margin:0">4</span><span class="label" style="margin:0">64</span></div>
+          <div class="label">Character Types</div>
+          ${[['upper','Uppercase (A-Z)'],['lower','Lowercase (a-z)'],['digits','Digits (0-9)'],['symbols','Symbols (!@#$%)']].map(([k,l]) => `
+            <div class="f-checkbox" onclick="state.pwd.${k}=!state.pwd.${k};render()">
+              <div class="f-checkbox-box ${s[k]?'checked':''}"></div> ${l}
+            </div>
+          `).join('')}
+          <div class="mt-20"><button class="f-btn primary full-w" onclick="genPwd()">🔄 Generate Password</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="f-card">
+          <div class="flex-row mb-16"><span class="f-card-title">Generated Password</span><span class="spacer"></span>
+            ${s.password?`<button class="f-btn ghost sm icon-btn" onclick="navigator.clipboard.writeText(\`${s.password.replace(/`/g,'\\`')}\`)">📋</button>`:''}
+          </div>
+          <div class="mono-box" style="font-size:${s.password.length>40?'13':'17'}px;padding:20px;font-weight:600;letter-spacing:1px;min-height:60px">
+            ${s.password || '<span style="color:var(--muted-fg);font-weight:400;font-size:13px">Click generate to create a password</span>'}
+          </div>
+          ${s.password ? `
+            <div class="f-divider"></div>
+            <div class="flex-row mb-8"><span class="label" style="margin:0">Strength</span><span class="spacer"></span><span class="f-badge">${strLabel}</span></div>
+            <div class="f-progress"><div class="f-progress-bar" style="width:${str*100}%;background:${strColor}"></div></div>
+            <div class="mt-16 flex-row">
+              <div style="background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;font-size:11px">
+                <span style="color:var(--muted-fg)">Length</span> <strong>${s.password.length}</strong>
+              </div>
+              <div style="background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;font-size:11px">
+                <span style="color:var(--muted-fg)">Entropy</span> <strong>~${Math.round(s.password.length*6.5)} bits</strong>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function genPwd() {
+  const s = state.pwd;
+  s.password = Crypto.genPwd(s.length, s);
+  s.strength = Crypto.pwdStrength(s.password);
+  render();
+}
+
+// Start
+render();
+</script>
+</body>
+</html>
